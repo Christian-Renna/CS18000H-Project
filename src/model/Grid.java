@@ -1,5 +1,4 @@
 package model;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -13,6 +12,14 @@ public class Grid {
             for (int c=0;c<cols;c++) {
                 boolean grassAlive=random.nextDouble()<Config.INITIAL_GRASS_COVERAGE;
                 cells[r][c]=new Cell(grassAlive);
+            }
+        }
+    }
+    public Grid(String[][] map) {
+        cells=new Cell[map.length][map[0].length];
+        for (int r=0;r<rows();r++) {
+            for (int c=0;c<cols();c++) {
+                cells[r][c]=new Cell(map[r][c].charAt(0)=='{');
             }
         }
     }
@@ -31,7 +38,6 @@ public class Grid {
     public List<int[]> neighbors4(int row, int col) {
         List<int[]> neighbors=new ArrayList<>();
         int[][] directions={{-1,0},{1,0},{0,-1},{0,1}};
-
         for (int[] direction:directions) {
             int newRow=row+direction[0];
             int newCol=col+direction[1];

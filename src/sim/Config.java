@@ -5,7 +5,7 @@ public class Config {
     public static final int COLS=16;
     public static final long SEED=18000L;
     public static final int DEFAULT_TICKS=40;
-    public static final int PRINT_INTERVAL=5;
+    public static final int PRINT_INTERVAL=1;
 
     public static final int INITIAL_GRASSHOPPERS=15;
     public static final int INITIAL_CHICKENS=6;
@@ -20,9 +20,10 @@ public class Config {
     public static final double GRASS_ENERGY=16.0;
 
     public static final double GRASS_EAT_CHANCE=0.90;
-    public static final double PREDATION_CHANCE=0.70;
+    public static final double PREDATION_CHANCE=0.90;
     public static final double PREY_ENERGY_FRACTION=0.10;
-    public static final double BIRTH_CHANCE=0.40;
+    public static final double BIRTH_CHANCE=0.90;
+    public static final double BREEDING_ENERGY_COST=10.0;
     public static final double AGE_ENERGY_SCALE=100.0;
 
     public static final double GRASSHOPPER_INITIAL_ENERGY=35.0;

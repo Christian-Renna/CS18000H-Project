@@ -9,7 +9,7 @@ import model.Grid;
 import java.util.List;
 
 public class StatsCollector {
-    public String record(int tick, Grid grid, List<Animal> animals) {
+    public int[] counts(Grid grid, List<Animal> animals) {
         int grass=0;
         int grasshoppers=0;
         int chickens=0;
@@ -39,7 +39,11 @@ public class StatsCollector {
                 coyotes++;
             }
         }
-        return "Tick: "+tick+" | Grass: "+grass+" | Grasshoppers: "+grasshoppers+" | Chickens: "+chickens+" | Cows: "+cows+" | Coyotes: "+coyotes;
+        return new int[]{grass,grasshoppers,chickens,cows,coyotes};
+    }
+    public String record(int tick, Grid grid, List<Animal> animals) {
+        int[] counts=counts(grid,animals);
+        return "Tick: "+tick+" | Grass: "+counts[0]+" | Grasshoppers: "+counts[1]+" | Chickens: "+counts[2]+" | Cows: "+counts[3]+" | Coyotes: "+counts[4];
     }
     
 }

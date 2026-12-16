@@ -11,6 +11,9 @@ public class Grass {
     public boolean isAlive() {
         return alive;
     }
+    public void setAlive(boolean newAlive) {
+        alive=newAlive;
+    }
     public void eat() {
         alive=false;
     }

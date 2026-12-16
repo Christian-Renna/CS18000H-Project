@@ -80,6 +80,9 @@ public abstract class Animal {
         if (age < maturityAge() || other.age < other.maturityAge()) {
             return false;
         }
+        if (energy <= Config.BREEDING_ENERGY_COST || other.energy <= Config.BREEDING_ENERGY_COST) {
+            return false;
+        }
         return cooldown==0 && other.cooldown==0;
     }
     public void resetCooldown() {

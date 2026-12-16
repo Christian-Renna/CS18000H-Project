@@ -4,8 +4,8 @@ import java.util.Random;
 import sim.Config;
 
 public class Chicken extends Animal {
-    public Chicken(int row, int col, boolean male) {
-        super(row,col,male,Config.CHICKEN_INITIAL_ENERGY);
+    public Chicken(int row, int col, boolean male){
+        super(row, col, male, Config.CHICKEN_INITIAL_ENERGY);
     }
     @Override
     public char symbol() {

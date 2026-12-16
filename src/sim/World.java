@@ -11,20 +11,32 @@ import model.Coyote;
 import model.Grasshopper;
 import model.Grid;
 
-
 public class World {
     private final Random random;
     private final Grid grid;
     private final List<Animal> animals;
     private final StatsCollector stats;
     private int tick;
+
     public World(long seed){
         random=new Random(seed);
-        grid=new Grid(Config.ROWS, Config.COLS, random);
+        grid=new Grid(Config.ROWS,Config.COLS,random);
         animals=new ArrayList<>();
         stats=new StatsCollector();
         tick=0;
         initializeAnimals();
+    }
+    public World(long seed, String[][] map){
+        random=new Random(seed);
+        grid=new Grid(map);
+        animals=new ArrayList<>();
+        stats=new StatsCollector();
+        tick=0;
+        for (int r=0;r<grid.rows();r++) {
+            for (int c=0;c<grid.cols();c++) {
+                addAnimalBySymbol(r,c,map[r][c].charAt(1));
+            }
+        }
     }
     public Grid getGrid() {
         return grid;
@@ -35,10 +47,13 @@ public class World {
     public int getTick() {
         return tick;
     }
+    public int[] getCounts() {
+        return stats.counts(grid,animals);
+    }
     public String populationCounts() {
         return stats.record(tick,grid,animals);
     }
-        private void shufflePositions(List<int[]> positions) {
+    private void shufflePositions(List<int[]> positions) {
         for (int i=positions.size()-1;i>0;i--) {
             int j=random.nextInt(i+1);
             int[] temp=positions.get(i);
@@ -62,13 +77,11 @@ public class World {
             }
         }
         shufflePositions(positions);
-
         int total=Config.INITIAL_GRASSHOPPERS+Config.INITIAL_CHICKENS+
                 Config.INITIAL_COWS+Config.INITIAL_COYOTES;
         if (total>positions.size()) {
             throw new IllegalArgumentException("Too many starting animals");
         }
-
         int index=0;
         for (int i=0;i<Config.INITIAL_GRASSHOPPERS;i++) {
             int[] pos=positions.get(index++);
@@ -90,6 +103,31 @@ public class World {
     private void addAnimal(Animal animal) {
         grid.get(animal.getRow(),animal.getCol()).setAnimal(animal);
         animals.add(animal);
+    }
+    private void addAnimalBySymbol(int row, int col, char symbol) {
+        if (symbol=='e') {
+            return;
+        }
+        boolean male=random.nextBoolean();
+        if (symbol==Config.GRASSHOPPER_SYMBOL) {
+            addAnimal(new Grasshopper(row,col,male));
+        } else if (symbol==Config.CHICKEN_SYMBOL) {
+            addAnimal(new Chicken(row,col,male));
+        } else if (symbol==Config.COW_SYMBOL) {
+            addAnimal(new Cow(row,col,male));
+        } else if (symbol==Config.COYOTE_SYMBOL) {
+            addAnimal(new Coyote(row,col,male));
+        }
+    }
+    public void setCell(int row, int col, char symbol, boolean grassAlive) {
+        Cell cell=grid.get(row,col);
+        if (!cell.isEmpty()) {
+            Animal old=cell.getAnimal();
+            removeAnimal(old);
+            animals.remove(old);
+        }
+        cell.getGrass().setAlive(grassAlive);
+        addAnimalBySymbol(row,col,symbol);
     }
     private void removeAnimal(Animal animal) {
         animal.kill();
@@ -119,14 +157,12 @@ public class World {
     }
     private void eat(Animal animal) {
         Cell cell=grid.get(animal.getRow(),animal.getCol());
-
         if (animal.eatsGrass() && cell.getGrass().isAlive()) {
             if (random.nextDouble()<Config.GRASS_EAT_CHANCE) {
                 cell.getGrass().eat();
                 animal.addEnergy(Config.GRASS_ENERGY);
             }
         }
-
         List<Animal> prey=new ArrayList<>();
         for (int[] pos:grid.neighbors4(animal.getRow(),animal.getCol())) {
             Animal other=grid.get(pos[0],pos[1]).getAnimal();
@@ -161,12 +197,14 @@ public class World {
         if (random.nextDouble()<Config.BIRTH_CHANCE) {
             Animal child=animal.createChild(animal.getRow(),animal.getCol(),random);
             pendingBirths.add(child);
+            animal.addEnergy(-Config.BREEDING_ENERGY_COST);
+            mate.addEnergy(-Config.BREEDING_ENERGY_COST);
             animal.resetCooldown();
             mate.resetCooldown();
         }
     }
     private void regrowGrass() {
-        double[][] scores= new double[grid.rows()][grid.cols()];
+        double[][] scores=new double[grid.rows()][grid.cols()];
         for (int r=0;r<grid.rows();r++) {
             for (int c=0;c<grid.cols();c++) {
                 scores[r][c]=grid.weightedGrassNeighbors(r,c);
@@ -189,14 +227,12 @@ public class World {
             addAnimal(child);
         }
     }
-    //MAIN LOOP
+    // MAIN LOOP
     public String runTick() {
         regrowGrass();
-
         List<Animal> turnOrder=new ArrayList<>(animals);
         shuffleAnimals(turnOrder);
         List<Animal> pendingBirths=new ArrayList<>();
-
         for (Animal animal:turnOrder) {
             if (!animal.isAlive()) {
                 continue;
